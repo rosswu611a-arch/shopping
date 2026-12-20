@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>购物比价台 · 二手 × 一手</title>
+<style>
+:root{--bg:#0b101f;--card:#121a2e;--sub:#8fa3c8;--tx:#eaf1ff;--gold:#f5c542}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFang SC",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.wrap{width:100%;max-width:640px}
+h1{font-size:26px;letter-spacing:1px}
+.tag{color:var(--sub);font-size:13px;margin:6px 0 26px}
+.grid{display:grid;gap:16px}
+a.card{display:block;background:var(--card);border:1px solid #1f2c4d;border-radius:14px;padding:22px 24px;color:var(--tx);text-decoration:none;transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-2px);border-color:var(--gold)}
+.card h2{font-size:18px;margin-bottom:6px}
+.card h2 .ic{margin-right:8px}
+.card p{color:var(--sub);font-size:13px;line-height:1.7}
+.foot{margin-top:26px;color:#5b6b82;font-size:11.5px;line-height:1.8}
+.foot b{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>购物比价台</h1>
+  <div class="tag">数据全部来自你自己浏览器里的真实采集，只在本机保存，不经过任何第三方</div>
+  <div class="grid">
+    <a class="card" href="ershou.html">
+      <h2><span class="ic">📱</span>二手比价台 · 爱回收严选</h2>
+      <p>7 个型号 70 台在售机：检测报告 × 分部位实拍 × 首发价 × 同款中位比价，页内筛选用，不用跳平台。数据日期在页头，带「更新数据」按钮。</p>
+    </a>
+    <a class="card" href="gouwu.html">
+      <h2><span class="ic">🛒</span>一手比价台 · 京东 × 淘宝</h2>
+      <p>搜关键词 → 采自营/官方旗舰店回来比价 → 点购买唤起 App。同一关键词两平台自动合并比价。</p>
+    </a>
+  </div>
+  <div class="foot">书签「📥 采到比价台」装一次即可，两个页面通用各自的采集书签。旧地址 ashare-screener/ershou·gouwu 会自动跳到本站。<br><b>比价工具不构成购买建议。</b></div>
+</div>
+</body>
+</html>

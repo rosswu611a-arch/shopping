@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一手比价台 · 京东×淘宝 · 自营/旗舰店</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#ffffff; --ink:#18202c; --sub:#5b6b82; --line:#e4e9f2;
+  --blue:#0a5cff; --blue-d:#0846c8; --green:#0a9a5c; --orange:#e8890c; --red:#e03434;
+  --jd:#e2231a; --tb:#ff5000;
+  --radius:14px; --shadow:0 1px 3px rgba(16,30,54,.07),0 8px 24px rgba(16,30,54,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14.5px}
+a{color:var(--blue);text-decoration:none}
+img{display:block}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+
+.hd{background:linear-gradient(120deg,#2b1055 0%,#7b2380 45%,#0a5cff 130%);color:#fff;padding:20px 0 38px}
+.hd .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#e2231a,#ff5000);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex:none;box-shadow:0 4px 14px rgba(226,35,26,.45)}
+.hd h1{font-size:20px}
+.hd .tag{font-size:12.5px;color:#e6d9ff;margin-top:2px}
+.hd .meta{margin-left:auto;text-align:right;font-size:12.5px;color:#d9c8ff}
+.hd .meta b{color:#fff}
+
+.bench{margin-top:-26px}
+.bench-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+.bench-card h2{font-size:15px;margin-bottom:10px}
+.bench-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bench-row input{flex:1;min-width:220px;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14.5px;outline:none}
+.bench-row input:focus{border-color:var(--blue)}
+.pl-btn{display:inline-flex;align-items:center;border:1.5px solid var(--blue);background:var(--blue);border-radius:10px;padding:9px 18px;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer}
+.pl-btn.ghost{background:#fff;color:var(--blue)}
+.pl-btn.ghost:hover{background:#f2f7ff}
+.tabs{display:flex;gap:8px}
+.tab{font-size:13px;font-weight:700;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--sub);cursor:pointer}
+.tab.on.jd{border-color:var(--jd);color:var(--jd);background:#fff1f0}
+.tab.on.tb{border-color:var(--tb);color:var(--tb);background:#fff4ec}
+.tip{font-size:12.5px;color:var(--sub);margin-top:8px}
+.tip b{color:var(--ink)}
+
+.steps{display:flex;flex-direction:column;gap:9px;margin-top:12px;font-size:13.5px;color:var(--ink)}
+.steps b{color:var(--blue)}
+.bm-drag{display:inline-block;background:#ffd43b;border:1.5px solid #e0a800;color:#5a4500;font-weight:800;border-radius:9px;padding:8px 16px;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.12);user-select:none}
+.bm-drag:active{cursor:grabbing}
+#imp-ta{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:12px/1.5 Consolas,Menlo,monospace;margin-top:10px;outline:none;resize:vertical}
+#imp-ta:focus{border-color:var(--blue)}
+
+.sec-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sec-hd h2{font-size:17px}
+.sec-hd .note{font-size:12.5px;color:var(--sub)}
+.ctl{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{font-size:12.5px;padding:6px 12px;border-radius:99px;border:1px dashed #c9d6ea;color:var(--sub);background:#fff;cursor:pointer}
+.chip.on{border-style:solid;border-color:var(--green);color:var(--green);background:#effaf4}
+.sortsel{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--sub)}
+.sortsel select{border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--ink);background:#fff}
+.tipx{font-size:12.5px;color:var(--sub);margin-top:10px}
+.tipx b{color:var(--ink)}
+
+.kw-block{margin-top:24px;scroll-margin-top:10px}
+.kw-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.kw-head h2{font-size:18px}
+.kw-head .cnt{font-size:12.5px;color:#fff;background:var(--blue);border-radius:99px;padding:2px 10px;margin-left:8px;font-weight:600;vertical-align:3px}
+.kw-head .note{font-size:12.5px;color:var(--sub)}
+.mt{font-size:12px;color:var(--sub);background:#f4f7fb;border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.mt b{color:var(--ink)}
+.mt.up b{color:var(--green)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.ph{height:200px;background:#eef1f6;position:relative;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .site{position:absolute;left:10px;top:10px;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:7px;color:#fff}
+.ph .site.jd{background:var(--jd)}
+.ph .site.tb{background:var(--tb)}
+.ph .shoptag{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.stg{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:6px}
+.stg.self{background:#fdeaea;color:#c02626;border:1px solid #f3b6b6}
+.stg.official{background:#e8f0ff;color:#0a4bbd;border:1px solid #b9cef7}
+.stg.flag{background:#f1f4f9;color:#5b6b82;border:1px solid #d9e1ee}
+.card .body{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.priceline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.price{font-size:22px;font-weight:800;color:var(--red)}
+.price small{font-size:13px;font-weight:600}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tg{font-size:11.5px;color:var(--sub);background:#f6f8fc;border-radius:7px;padding:2px 8px}
+.tg.hl{background:#fff1f0;color:#c02626;font-weight:700}
+.comm{font-size:12px;color:var(--sub)}
+.acts{margin-top:auto;display:flex;gap:8px}
+.btn{flex:1;text-align:center;border-radius:9px;padding:9px 0;font-size:13.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.b{background:var(--jd);border-color:var(--jd);color:#fff}
+.btn.b.tb{background:var(--tb);border-color:var(--tb)}
+.btn.b:hover{filter:brightness(.92);color:#fff}
+
+.kn2 details{background:var(--card);border-radius:10px;box-shadow:var(--shadow);margin-bottom:8px}
+.kn2 summary{padding:11px 16px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px}
+.kn2 summary::before{content:"▸";color:var(--blue);transition:.15s}
+.kn2 details[open] summary::before{transform:rotate(90deg)}
+.kn2 details>div{padding:0 16px 12px;font-size:12.8px;color:var(--sub);line-height:1.65}
+.kn2 b{color:var(--ink)}
+
+.mask{position:fixed;inset:0;background:rgba(10,18,32,.55);z-index:50;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:30px 14px}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:760px;width:100%;padding:20px 22px;position:relative}
+.modal h2{font-size:17px;padding-right:50px}
+.x{position:absolute;top:14px;right:16px;width:32px;height:32px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer;color:var(--sub)}
+.x:hover{color:var(--red);border-color:var(--red)}
+
+.ft{margin:30px 0 24px;font-size:12.5px;color:var(--sub);background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px}
+.ft p{margin-bottom:5px}
+@media(max-width:720px){
+  .grid{grid-template-columns:1fr}
+  .hd .meta{margin-left:0;text-align:left}
+  .sortsel{margin-left:0}
+  .modal{padding:16px 14px}
+}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="wrap">
+    <div class="logo">购</div>
+    <div>
+      <h1>一手比价台 · 京东 × 淘宝</h1>
+      <div class="tag">搜关键词 → 采自营/旗舰店回来比价 → 点购买唤起 App</div>
+    </div>
+    <div class="meta">
+      <div><b>京东自营</b> = 京东物流·价保·7天无理由</div>
+      <div style="margin-top:4px"><b>官方旗舰店</b> = 品牌直营</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="bench">
+    <div class="bench-card">
+      <h2>🔎 搜关键词 — 采回来比价；同一关键词可以京东、淘宝各采一次</h2>
+      <form id="sform" class="bench-row" onsubmit="return jsSearch(event)">
+        <div class="tabs">
+          <span class="tab jd on" id="tab-jd" onclick="setTab('jd')">京东</span>
+          <span class="tab tb" id="tab-tb" onclick="setTab('tb')">淘宝/天猫</span>
+        </div>
+        <input id="kw" placeholder="关键词：小米17 Pro / 空气炸锅 / 冲牙器…">
+        <button class="pl-btn" type="submit">搜一下</button>
+        <button class="pl-btn ghost" type="button" onclick="openImportModal()">📥 导入</button>
+      </form>
+      <div class="tip" id="bench-out" style="display:none"></div>
+      <div class="tip" id="local-bar">⚙️ 正在探测本地实时后端…</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-hd">
+      <h2>筛选</h2>
+      <span class="note">点标签筛选采回来的商品；排序在各关键词区内生效</span>
+    </div>
+    <div class="ctl">
+      <span class="chip" data-f="self">只看自营/官方直营</span>
+      <span class="chip" data-f="official">只看官方旗舰店</span>
+      <span class="chip" data-f="selforoff">自营 + 官方旗舰</span>
+      <div class="sortsel">
+        区内排序
+        <select id="sort">
+          <option value="price">价格 低→高</option>
+          <option value="comm">评论 多→少</option>
+        </select>
+      </div>
+    </div>
+    <div class="tipx" id="empty" style="display:none">当前筛选下没有商品。</div>
+  </section>
+
+  <div id="sections"></div>
+
+  <section>
+    <div class="sec-hd"><h2>怎么挑店与售后</h2></div>
+    <div class="kn2">
+      <details>
+        <summary>京东自营 vs 官方旗舰店 vs 普通店</summary>
+        <div><b>京东自营（店名带"京东自营"）</b>：京东自己进货自己卖——<b>京东物流</b>次日达、<b>价保</b>（降价可退差价）、7天无理由+部分品类的上门换新，售后最快最省心，优先选。<br><b>官方旗舰店（店名带"官方旗舰店"，多在天猫）</b>：品牌自己开的店——货是真的，但物流是品牌方发的普通快递，售后走品牌客服，速度参差。<br><b>注意</b>："XX旗舰店"不一定等于品牌官方——要认准店名里的<b>"官方"</b>两个字；专卖店/专营店是第三方经销商。<br><b>京东POP店</b>（京东上的第三方店）：走京东下单入口但发货售后都是商家自己。</div>
+      </details>
+      <details>
+        <summary>采回来的数据怎么比</summary>
+        <div>同一关键词建议<b>京东采一次、淘宝采一次</b>，两边的商品会合并进同一个区，卡片左上角有平台角标。区头给出：<b>最低价 / 中位价 / 自营最低 / 官方旗舰最低</b>。比价时先看自营最低价 vs 淘宝官方旗舰最低价——差距小于 30 元时一般直接选京东自营（售后省心值这个差价）。</div>
+      </details>
+      <details>
+        <summary>点「去购买」之后</summary>
+        <div>手机上点购买链接会<b>自动唤起京东/淘宝 App</b> 到商品页；电脑上打开是网页商品页，扫码用 App 下单即可。价格以 App 内实时为准——页面数据是你点书签那一刻的快照，电器类逢大促（618/双11/国补）价格变动快，下单前在 App 里再看一眼有没有<b>政府补贴/以旧换新</b>叠加。</div>
+      </details>
+    </div>
+  </section>
+
+  <footer class="ft">
+    <p><b>数据</b>：全部来自你自己的浏览器会话采集（点书签那一刻的快照），本页不做任何账号登录、不收集任何信息、不经过任何第三方服务器。比价工具不构成购买建议。</p>
+  </footer>
+</main>
+
+<div class="mask" id="mask" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="x" onclick="closeModal()">✕</button>
+    <div id="m-body"></div>
+  </div>
+</div>
+
+<script type="text/plain" id="bm-src">
+(async () => {
+  try {
+    var h = location.host;
+    var site = /(^|\.)jd\.com$/.test(h) ? 'jd' : (/(^|\.)(taobao|tmall)\.com$/.test(h) ? 'tb' : null);
+    if (!site) { alert('先在京东或淘宝的搜索结果页使用本书签'); return; }
+    var sp = new URLSearchParams(location.search);
+    var K = sp.get('keyword') || sp.get('q') || sp.get('w') || '';
+    if (!K) K = prompt('要采到比价台的关键词：', '') || '';
+    if (!K) return;
+    var RE = site === 'jd'
+      ? /(?:item\.jd\.com|item\.m\.jd\.com|npc-item\.jd\.com)\/(?:product\/)?(\d+)\.html/
+      : /(?:item\.taobao\.com|detail\.tmall\.com|chaoshi\.detail\.tmall\.com|item\.m\.taobao\.com)\/item\.htm.*?[?&]id=(\d+)/;
+    var abs = function (u) { if (!u) return ''; if (u.indexOf('//') === 0) return location.protocol + u; return u; };
+    var seen = {}, items = [];
+    var anchors = [].slice.call(document.querySelectorAll('a[href]'));
+    for (var i = 0; i < anchors.length && items.length < 20; i++) {
+      var a = anchors[i], hr = abs(a.getAttribute('href') || '');
+      var m = RE.exec(hr);
+      if (!m) continue;
+      var id = m[1];
+      if (seen[id]) continue;
+      // 向上找含价格的最近卡片
+      var card = a, card2 = null;
+      for (var up = 0; up < 7 && card; up++) {
+        var t = '';
+        try { t = card.innerText || ''; } catch (e) { break; }
+        if (/[¥￥]/.test(t) && t.length > 5) card2 = card;
+        if (card2 && t.length > 220) break;
+        card = card.parentElement;
+      }
+      var box = card2 || a.parentElement || a;
+      var txt = '';
+      try { txt = box.innerText || ''; } catch (e) { txt = ''; }
+      var pm = txt.match(/[¥￥]\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
+      var price = pm ? parseFloat(pm[1].replace(/,/g, '')) : 0;
+      if (!price) continue;
+      var img = '';
+      var im = box.querySelector('img');
+      if (im) img = abs(im.getAttribute('data-lazy-img') || im.getAttribute('data-src') || im.getAttribute('src') || '');
+      if (img.indexOf('data:') === 0 || /\.gif/.test(img)) img = '';
+      var title = '';
+      var im2 = box.querySelector('img[alt]');
+      if (im2 && im2.getAttribute('alt')) title = im2.getAttribute('alt').trim();
+      if (!title) title = (a.innerText || '').trim().slice(0, 120);
+      if (!title) title = im ? (im.getAttribute('alt') || '') : '';
+      var shop = '';
+      var lines = txt.split('\n');
+      for (var li = 0; li < lines.length; li++) {
+        var L = lines[li].trim();
+        if (L.length > 1 && L.length < 40 && /(自营|超市|旗舰店|专卖店|专营店|企业店|京东国际|京喜|百亿补贴)/.test(L) && !/[¥￥]/.test(L) && L.indexOf(K.slice(0, 4)) < 0) { shop = L; break; }
+      }
+      if (!shop && site === 'jd') shop = '京东POP店';
+      var tags = [];
+      var TAGS = ['京东物流', '百亿补贴', '秒杀', '新品', '包邮', '以旧换新', '官方立减', '国家补贴', '政府补贴', '分期免息', '赠品', '预售'];
+      for (var ti = 0; ti < TAGS.length; ti++) { if (txt.indexOf(TAGS[ti]) >= 0) tags.push(TAGS[ti]); }
+      var cm = txt.match(/([\d\.]+\s*[万亿\+]*)\s*(?:条评论|人评价|条评价|人付款|人收货)/);
+      var comm = cm ? cm[1].trim() : '';
+      seen[id] = 1;
+      items.push({ id: id, title: title.slice(0, 130), price: price, shop: shop.slice(0, 40), tags: tags.slice(0, 4), comm: comm, img: img, url: hr });
+    }
+    if (!items.length) { alert('没抓到商品：请确认①已登录②页面上能看到商品和价格③页面没在加载中。再点一次书签试试；仍不行，把网站名和看到的提示发给 AutoClaw。'); return; }
+    var payload = JSON.stringify({ kw: K, site: site, date: new Date().toISOString().slice(0, 10), items: items });
+    if (window.__deliver) { window.__deliver(payload); return; }
+    var ok = false;
+    try { await navigator.clipboard.writeText(payload); ok = true; } catch (e4) {}
+    if (!ok) { var ta = document.createElement('textarea'); ta.value = payload; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e5) {} ta.remove(); }
+    var HOME = 'https://rosswu611a-arch.github.io/shopping/gouwu.html';
+    var sent = false;
+    var onAck = function (ev) { if (ev.data && ev.data.type === 'gouwu-import-ack') sent = true; };
+    try { window.addEventListener('message', onAck); } catch (e6) {}
+    var w = null;
+    try { w = window.open(HOME + '#gouwu-import', '_blank'); } catch (e7) {}
+    if (w) {
+      var post = function () { try { if (!w.closed) w.postMessage({ type: 'gouwu-import', payload: payload }, 'https://rosswu611a-arch.github.io'); } catch (e8) {} };
+      setTimeout(post, 1500); setTimeout(post, 3500); setTimeout(post, 6000);
+    }
+    setTimeout(function () {
+      try { window.removeEventListener('message', onAck); } catch (e9) {}
+      if (!sent) alert('已采集 ' + items.length + ' 件到剪贴板\n\n比价台没自动弹出来？回比价台点「📥 导入」粘贴即可（剪贴板里有备份）');
+    }, 6500);
+  } catch (e) { alert('采集出错：' + e); }
+})();
+</script>
+
+<script>
+/* ---------- 平台 Tab 与搜索 ---------- */
+var TAB='jd';
+var LOCAL=null; // null=未探测 false=无后端 true=已连接
+var LOCAL_URL='http://127.0.0.1:8766';
+function setTab(t){ TAB=t; document.getElementById('tab-jd').classList.toggle('on',t==='jd'); document.getElementById('tab-tb').classList.toggle('on',t==='tb'); }
+function localBar(html){ const el=document.getElementById('local-bar'); el.style.display='block'; el.innerHTML=html; }
+function detectLocal(){
+  const ctl=new AbortController();
+  const t=setTimeout(()=>ctl.abort(),2000);
+  fetch(LOCAL_URL+'/api/ping',{signal:ctl.signal}).then(r=>r.json()).then(j=>{
+    clearTimeout(t);
+    if(j&&j.ok){ LOCAL=true; paintLocal(j); } else { LOCAL=false; paintOff(); }
+  }).catch(()=>{ clearTimeout(t); LOCAL=false; paintOff(); });
+}
+function paintOff(){
+  localBar('📖 当前：<b>书签模式</b>（不装后端也能用）。想页内直接搜？双击 <b>Documents\\shopping\\启动购物比价后端.bat</b>，弹出的 Edge 窗口里扫码登录一次即可实时搜。');
+}
+function paintLocal(j){
+  const jd=j.jd?'✅已登录':'<a href="javascript:void(0)" onclick="localLogin(\'jd\')">扫码登录京东</a>';
+  const tb=j.tb?'✅已登录':'<a href="javascript:void(0)" onclick="localLogin(\'tb\')">扫码登录淘宝</a>';
+  localBar('⚡ 当前：<b>实时模式已连接</b> — 京东：'+jd+' · 淘宝：'+tb+'（弹出的 Edge 采集窗口别关）');
+}
+function localLogin(site){
+  localBar('⏳ 等你扫码登录'+(site==='jd'?'京东':'淘宝')+'——在弹出的 Edge 窗口里用 App 扫码，完成后本页自动就绪（最长3分钟）…');
+  fetch(LOCAL_URL+'/api/login?site='+site).then(r=>r.json()).then(j=>{
+    if(j&&j.ok){ localBar('✅ 登录成功！现在可以直接搜了。'); }
+    else { localBar('❌ 登录没完成（'+((j&&j.hint)||'超时')+'）— 点搜索重试即可再弹扫码窗口。'); }
+  }).catch(()=>{ LOCAL=false; paintOff(); });
+}
+function jsSearch(e){
+  const kw=document.getElementById('kw').value.trim();
+  const out=document.getElementById('bench-out'); out.style.display='block';
+  if(!kw){ out.textContent='先输入关键词～'; e.preventDefault(); return false; }
+  e.preventDefault();
+  if(LOCAL){ localSearch(kw, true); return false; }
+  const q=kw.toLowerCase().replace(/\s+/g,'');
+  const hits=[...document.querySelectorAll('#sections .card')].filter(c=>c.dataset.search.indexOf(q)>=0 || c.dataset.search.replace(/\s+/g,'').indexOf(q)>=0);
+  if(hits.length){
+    out.innerHTML='页内找到 <b>'+hits.length+'</b> 件「'+kw.replace(/</g,'&lt;')+'」，已为你筛出 ↑';
+    document.getElementById('sections').scrollIntoView({behavior:'smooth'});
+  } else { openSearchModal(kw); }
+  return false;
+}
+async function localSearch(kw, allowFallback){
+  const site=TAB;
+  const out=document.getElementById('bench-out');
+  out.innerHTML='⚡ 正在实时搜'+(site==='jd'?'京东':'淘宝')+'「'+kw.replace(/</g,'&lt;')+'」…（浏览器窗口会自动打开；首次较慢）';
+  try{
+    const r=await fetch(LOCAL_URL+'/api/search?site='+site+'&kw='+encodeURIComponent(kw)).then(x=>x.json());
+    if(r&&r.error==='nologin'){
+      openLocalLoginModal(site,kw); return;
+    }
+    if(r&&r.error==='risk'){
+      out.innerHTML='⚠️ 平台要求验证——去<b>弹出的 Edge 窗口</b>里完成登录/验证，然后回来再点一次「搜一下」。';
+      return;
+    }
+    if(r&&r.error){
+      out.innerHTML='⚠️ 搜索出错（'+escH((r.msg||r.hint||'未知').slice(0,60))+'），可改用书签模式。'; return;
+    }
+    if(!r.items||!r.items.length){
+      out.innerHTML='没搜到商品（关键词太冷门或页面加载不全）。换个词试试，或改用书签模式。'; return;
+    }
+    const e=mergeImport(r); const sec=renderKw(e);
+    const n=['jd','tb'].map(s=>e.sites[s]?e.sites[s].items.length:0).reduce((a,c)=>a+c,0);
+    out.innerHTML='✓ 实时采到 <b>'+r.items.length+'</b> 件「'+escH(kw)+'」（'+(site==='jd'?'京东':'淘宝')+'，该词共 '+n+' 件）— 已自动保存，换平台再搜一次即合并比价';
+    sec.scrollIntoView({behavior:'smooth'});
+  }catch(err){
+    LOCAL=false; paintOff();
+    if(allowFallback){ jsSearch({preventDefault(){}}); }
+  }
+}
+function openLocalLoginModal(site,kw){
+  const enc=encodeURIComponent(kw);
+  document.getElementById('m-body').innerHTML=`
+    <h2>先登录${site==='jd'?'京东':'淘宝'}（扫码，一次）</h2>
+    <div class="steps">
+      <div><b>①</b> 点下面的按钮 → 会弹出一个 Edge 窗口，显示${site==='jd'?'京东':'淘宝'}登录页</div>
+      <div><b>②</b> 用${site==='jd'?'京东':'淘宝'} App 扫码登录（登录态留在本机，下次不用再扫）</div>
+      <div><b>③</b> 登录成功后，回本页直接再点「搜一下」</div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:12px">
+      <button class="pl-btn" onclick="localLogin('${site}');closeModal()">扫码登录${site==='jd'?'京东':'淘宝'}</button>
+      <button class="pl-btn ghost" onclick="closeModal();document.getElementById('kw').value='';jsSearch({preventDefault(){}})">先不搜了</button>
+    </div>
+    <div class="tip" style="margin-top:10px">登录后搜索结果与书签采集一样只保存在你自己的电脑里。</div>`;
+  document.getElementById('mask').classList.add('show');
+}
+function openSearchModal(kw){
+  const enc=encodeURIComponent(kw);
+  const esc=kw.replace(/</g,'&lt;');
+  const isJD=TAB==='jd';
+  const url=isJD?('https://search.jd.com/Search?keyword='+enc+'&enc=utf-8'):('https://s.taobao.com/search?q='+enc);
+  document.getElementById('m-body').innerHTML=`
+    <h2>「${esc}」页内还没有 — 三步采回来</h2>
+    <div class="steps">
+      <div><b>①</b> <button class="pl-btn" style="padding:7px 14px;font-size:13px" onclick="window.open('${url}','_blank')">打开${isJD?'京东':'淘宝'}搜索（关键词已自动带上）</button>${isJD?'<span class="tip" style="margin:0">　想只看自营：在结果页点一下「京东自营」筛选（可选）</span>':'<span class="tip" style="margin:0">　想只看官方店：在结果页点「天猫」筛选（可选）</span>'}</div>
+      <div><b>②</b> 在那个页面点书签 <b>📥 采到比价台</b>（<a href="javascript:void(0)" onclick="openSetupModal()">没装？30 秒装好 →</a>）</div>
+      <div><b>③</b> 完事 — 比价台自动弹出，结果已经进页里了，不用复制不用粘贴</div>
+    </div>
+    <div class="tip" style="margin-top:12px">同一个关键词京东、淘宝各采一次，区头会给出「自营最低 vs 官方旗舰最低」的直接对比。装的是旧版书签（要复制粘贴那版）？删掉旧的重新拖一次就有自动送回。</div>`;
+  document.getElementById('mask').classList.add('show');
+}
+function openSetupModal(){
+  document.getElementById('m-body').innerHTML=`
+    <h2>📥 装「采到比价台」书签（一次，京东淘宝通用）</h2>
+    <div class="tip" style="margin:0 0 10px">🆕 已装过旧版书签？<b>删掉旧的，重新拖一次</b>——新版抓完自动弹回比价台，不用再复制粘贴。</div>
+    <div class="steps">
+      <div><b>①</b> 书签栏没显示？按 <b>Ctrl+Shift+B</b></div>
+      <div><b>②</b> 把这个按钮 <a class="bm-drag" id="bm-drag" href="#">📥 采到比价台</a> <b>按住拖到书签栏</b> 松手</div>
+      <div><b>③</b> 以后：京东或淘宝搜好关键词 → 点书签 → 比价台自动弹出、结果已导入<span class="tip" style="margin:0">（手机平板不行；电脑 Edge/Chrome 均可）</span></div>
+    </div>
+    <div class="tip" style="margin-top:12px">书签做的事：在你已打开的京东/淘宝页面里，抓当前搜索结果前 20 件（价格、店名、促销标签、评论数），自动送回比价台，同时复制到剪贴板备份——只在你自己浏览器里进行，不经过任何第三方。</div>
+    <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--sub)">拖不动？手动加书签</summary><div class="tip">书签栏右键 → 添加书签，网址用这里：<button class="pl-btn ghost" style="padding:5px 12px;font-size:12px" onclick="copyBmCode(this)">复制采集代码</button></div></details>`;
+  const a=document.getElementById('bm-drag');
+  if(a) a.href='javascript:'+encodeURIComponent(document.getElementById('bm-src').textContent.trim());
+  document.getElementById('mask').classList.add('show');
+}
+function openImportModal(){
+  document.getElementById('m-body').innerHTML=`
+    <h2>📥 导入采集结果（京东/淘宝通用）</h2>
+    <div class="tip" style="margin-top:8px">新版书签抓完会<b>自动弹出本页并导入</b>，不用来这手动贴——这里是备用通道（弹窗被拦/剪贴板备份时用）。<a href="javascript:void(0)" onclick="openSetupModal()">没装书签？30 秒装好 →</a></div>
+    <textarea id="imp-ta" placeholder="点过书签后，剪贴板里就是采集结果——直接 Ctrl+V 粘到这里"></textarea>
+    <div style="display:flex;gap:12px;margin-top:10px;align-items:center">
+      <button class="pl-btn" onclick="doImport()">导入到页内</button>
+    </div>`;
+  document.getElementById('mask').classList.add('show');
+  try{ navigator.clipboard.readText().then(t=>{ if(t && t.charAt(0)==='{' && t.indexOf('"items"')>=0){ const el=document.getElementById('imp-ta'); if(el && !el.value) el.value=t; } }).catch(()=>{}); }catch(e){}
+}
+function copyBmCode(btn){
+  const ta=document.createElement('textarea'); ta.value='javascript:'+encodeURIComponent(document.getElementById('bm-src').textContent.trim()); document.body.appendChild(ta); ta.select();
+  try{document.execCommand('copy');}catch(e){}
+  ta.remove(); const o=btn.textContent; btn.textContent='已复制 ✓'; setTimeout(()=>btn.textContent=o,1500);
+}
+function copyKw(t){
+  const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+  try{document.execCommand('copy');}catch(e){}
+  ta.remove();
+  const b=document.querySelector('#m-body .pl-btn'); if(b){ const o=b.textContent; b.textContent='已复制 ✓'; setTimeout(()=>b.textContent=o,1500); }
+}
+function closeModal(){ document.getElementById('mask').classList.remove('show'); }
+
+/* ---------- 导入渲染（同关键词京东+淘宝合并） ---------- */
+function escH(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function parseNum(s){ s=String(s||''); let m=s.match(/([\d\.]+)\s*万/); if(m) return Math.round(parseFloat(m[1])*10000); m=s.match(/([\d\.]+)\s*千/); if(m) return Math.round(parseFloat(m[1])*1000); m=s.match(/([\d\.]+)/); return m?Math.round(parseFloat(m[1])):0; }
+function shopType(site,shop){
+  const s=String(shop||'');
+  if(site==='jd'){ if(/自营|京东超市|京东国际/.test(s)) return 'self'; }
+  else { if(/天猫超市|天猫国际|淘工厂/.test(s)) return 'self'; }
+  if(/官方旗舰店|官方直营|品牌自营/.test(s)) return 'official';
+  if(/旗舰店/.test(s)) return 'flag';
+  if(/专卖店|专营店|企业店/.test(s)) return 'dealer';
+  return site==='jd'?'pop':'shop';
+}
+function shopLabel(t,site){
+  if(t==='self') return site==='jd'?'京东自营':'天猫自营';
+  if(t==='official') return '官方旗舰';
+  if(t==='flag') return '旗舰店';
+  if(t==='dealer') return '经销店';
+  return site==='jd'?'京东POP':'淘宝店';
+}
+function median(a){ if(!a.length) return null; const b=a.slice().sort((x,y)=>x-y); return b[b.length>>1]; }
+function renderKw(e,opts){
+  opts=opts||{};
+  const old=document.querySelector('[data-imp-kw="'+e.kw.replace(/"/g,'&quot;')+'"]'); if(old) old.remove();
+  const items=[];
+  ['jd','tb'].forEach(site=>{ const s=e.sites[site]; if(s&&Array.isArray(s.items)) s.items.forEach(it=>items.push({it:it,site:site})); });
+  if(!items.length) return null;
+  const prices=items.map(x=>x.it.price);
+  const med=median(prices);
+  const selfP=items.filter(x=>shopType(x.site,x.it.shop)==='self').map(x=>x.it.price);
+  const offP=items.filter(x=>shopType(x.site,x.it.shop)==='official').map(x=>x.it.price);
+  const minAll=Math.min.apply(null,prices);
+  const minSelf=selfP.length?Math.min.apply(null,selfP):null;
+  const minOff=offP.length?Math.min.apply(null,offP):null;
+  const cards=items.map(x=>impCard(x.it,x.site,med)).sort((a,b)=>a.price-b.price).map(x=>x.html).join('');
+  const siteBits=[];
+  if(e.sites.jd) siteBits.push('京东 '+e.sites.jd.items.length+' 件'+(e.sites.jd.date?' <span style="color:#c9d6ea">('+e.sites.jd.date+')</span>':''));
+  if(e.sites.tb) siteBits.push('淘宝 '+e.sites.tb.items.length+' 件'+(e.sites.tb.date?' <span style="color:#c9d6ea">('+e.sites.tb.date+')</span>':''));
+  const bits=['<span class="mt">最低 <b>¥'+minAll+'</b></span>'];
+  if(med) bits.push('<span class="mt">中位 <b>¥'+med+'</b></span>');
+  if(minSelf!=null) bits.push('<span class="mt up">自营最低 <b>¥'+minSelf+'</b></span>');
+  if(minOff!=null) bits.push('<span class="mt">官方旗舰最低 <b>¥'+minOff+'</b></span>');
+  const jsq=e.kw.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const sec=document.createElement('section');
+  sec.className='kw-block'; sec.setAttribute('data-imp-kw',e.kw);
+  sec.innerHTML='<div class="kw-head"><h2>📥 '+escH(e.kw)+'<span class="cnt">'+items.length+' 件</span></h2><span class="note">'+siteBits.join(' · ')+'　'+bits.join(' ')+'　<a href="javascript:void(0)" onclick="delImport(\''+jsq+'\')">删除</a> · <a href="javascript:void(0)" onclick="saveHtmlFile()">💾 存为新版文件</a></span></div><div class="grid">'+cards+'</div>';
+  document.getElementById('sections').appendChild(sec);
+  return sec;
+}
+function impCard(it,site,med){
+  const st=shopType(site,it.shop);
+  const below=med?Math.round((med-it.price)/med*1000)/10:0;
+  const siteCls=site==='jd'?'jd':'tb';
+  const siteName=site==='jd'?'京东':'淘宝';
+  const badge=st==='self'?'<span class="stg self">'+shopLabel(st,site)+'</span>':(st==='official'?'<span class="stg official">'+shopLabel(st,site)+'</span>':'<span class="stg flag">'+shopLabel(st,site)+'</span>');
+  const tags=(it.tags||[]).map(t=>'<span class="tg'+(/补贴|京东物流/.test(t)?' hl':'')+'">'+escH(t)+'</span>').join('');
+  const search=((it.title||'')+' '+(it.shop||'')+' '+(it.tags||[]).join(' ')+' '+siteName).toLowerCase();
+  const html='<div class="card" data-st="'+st+'" data-price="'+it.price+'" data-comm="'+parseNum(it.comm)+'" data-search="'+escH(search)+'">'
+    +'<div class="ph">'+(it.img?'<img loading="lazy" src="'+escH(it.img)+'" referrerpolicy="no-referrer">':'')+'<span class="site '+siteCls+'">'+siteName+'</span><div class="shoptag">'+badge+'<span class="stg flag" title="'+escH(it.shop||'')+'">'+escH((it.shop||'').slice(0,14))+'</span></div></div>'
+    +'<div class="body"><h3>'+escH(it.title||'（无标题）')+'</h3>'
+    +'<div class="priceline"><span class="price"><small>¥</small>'+(it.price||0)+'</span>'+(med?'<span class="mt'+(below>0?' up':'')+'">'+(below>0?'低于中位 ':'高于中位 ')+'<b>'+Math.abs(below)+'%</b></span>':'')+'</div>'
+    +(tags?'<div class="tags">'+tags+'</div>':'')
+    +(it.comm?'<div class="comm">'+escH(it.comm)+'条评论</div>':'')
+    +'<div class="acts"><a class="btn b'+(site==='tb'?' tb':'')+'" href="'+escH(it.url)+'" target="_blank" rel="noopener">去购买（唤起App）</a></div>'
+    +'</div></div>';
+  return {price:it.price,html:html};
+}
+function getEntries(){ try{ return JSON.parse(localStorage.getItem('gouwu_imports_v1')||'[]'); }catch(e){ return []; } }
+function putEntries(a){ try{ localStorage.setItem('gouwu_imports_v1',JSON.stringify(a)); }catch(e){} }
+function mergeImport(pl){
+  const a=getEntries();
+  let e=a.find(x=>x.kw===pl.kw);
+  if(!e){ e={kw:pl.kw,sites:{}}; a.push(e); }
+  e.sites[pl.site]={date:pl.date,items:pl.items};
+  putEntries(a);
+  return e;
+}
+function delImport(kw){
+  const sec=document.querySelector('[data-imp-kw="'+kw.replace(/"/g,'&quot;')+'"]'); if(sec) sec.remove();
+  putEntries(getEntries().filter(x=>x.kw!==kw));
+}
+function loadImports(){
+  getEntries().forEach(e=>{ if(!document.querySelector('[data-imp-kw="'+String(e.kw).replace(/"/g,'&quot;')+'"]')) renderKw(e,{skipSave:true}); });
+}
+async function doImport(){
+  const ta=document.getElementById('imp-ta');
+  let pl;
+  try{ pl=JSON.parse((ta.value||'').trim()); }catch(e){ alert('粘贴的内容不是采集 JSON——先在京东/淘宝结果页点书签「采到比价台」'); return; }
+  if(!pl||!Array.isArray(pl.items)||!pl.items.length){ alert('没采到商品：去京东/淘宝搜索结果页再点一次书签'); return; }
+  pl.site=(pl.site==='tb')?'tb':'jd';
+  const e=mergeImport(pl);
+  const sec=renderKw(e);
+  closeModal();
+  const b=document.getElementById('bench-out'); b.style.display='block';
+  const n=['jd','tb'].map(s=>e.sites[s]?e.sites[s].items.length:0).reduce((a,c)=>a+c,0);
+  b.innerHTML='✓ 已导入「'+escH(pl.kw)+'」（'+(pl.site==='jd'?'京东':'淘宝')+' '+pl.items.length+' 件，该词共 '+n+' 件）— 同一关键词换平台再采一次即合并比价；重开页面也在';
+  sec.scrollIntoView({behavior:'smooth'});
+}
+window.addEventListener('message', ev=>{
+  if(!/^https:\/\/([\w-]+\.)*(jd\.com|taobao\.com|tmall\.com)\/?$/.test(ev.origin)) return;
+  if(!ev.data||ev.data.type!=='gouwu-import') return;
+  let pl; try{ pl=typeof ev.data.payload==='string'?JSON.parse(ev.data.payload):ev.data.payload; }catch(e){ return; }
+  if(!pl||!Array.isArray(pl.items)||!pl.items.length) return;
+  try{ ev.source&&ev.source.postMessage({type:'gouwu-import-ack'},ev.origin); }catch(e){}
+  pl.site=(pl.site==='tb')?'tb':'jd';
+  const e=mergeImport(pl); const sec=renderKw(e);
+  if(!sec) return;
+  const b=document.getElementById('bench-out'); b.style.display='block';
+  const n=['jd','tb'].map(s=>e.sites[s]?e.sites[s].items.length:0).reduce((a,c)=>a+c,0);
+  b.innerHTML='✓ 书签自动送回「'+escH(pl.kw)+'」（'+(pl.site==='jd'?'京东':'淘宝')+' '+pl.items.length+' 件，该词共 '+n+' 件）— 同一关键词换平台再采一次即合并比价；重开页面也在';
+  sec.scrollIntoView({behavior:'smooth'});
+});
+function saveHtmlFile(){
+  try{
+    const clone=document.documentElement.cloneNode(true);
+    const m=clone.querySelector('#mask'); if(m) m.classList.remove('show');
+    const bo=clone.querySelector('#bench-out'); if(bo) bo.style.display='none';
+    const html='<!DOCTYPE html>\n'+clone.outerHTML;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    a.download='一手比价台_'+new Date().toISOString().slice(0,10)+'.html';
+    document.body.appendChild(a); a.click(); a.remove();
+  }catch(e){ alert('保存失败：'+e); }
+}
+
+/* 筛选与排序 */
+function applyFilters(){
+  const on=[...document.querySelectorAll('.chip.on')].map(c=>c.dataset.f);
+  const cards=document.querySelectorAll('#sections .card');
+  let vis=0;
+  cards.forEach(c=>{
+    let ok=true;
+    const st=c.dataset.st;
+    if(ok && on.includes('self') && st!=='self') ok=false;
+    if(ok && on.includes('official') && st!=='official') ok=false;
+    if(ok && on.includes('selforoff') && st!=='self' && st!=='official') ok=false;
+    c.style.display=ok?'':'none';
+    if(ok) vis++;
+  });
+  document.getElementById('empty').style.display=vis?'none':'block';
+}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{c.classList.toggle('on');applyFilters();});
+document.getElementById('sort').onchange=()=>{
+  const key=document.getElementById('sort').value;
+  const desc=key==='comm';
+  document.querySelectorAll('.kw-block').forEach(sec=>{
+    const g=sec.querySelector('.grid');
+    const cards=[...g.querySelectorAll('.card')].sort((a,b)=>desc?(+b.dataset[key]||0)-(+a.dataset[key]||0):(+a.dataset[key]||0)-(+b.dataset[key]||0));
+    cards.forEach(c=>g.appendChild(c));
+  });
+};
+loadImports();
+detectLocal();
+</script>
+</body>
+</html>
